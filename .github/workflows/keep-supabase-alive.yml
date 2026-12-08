@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: Ping Supabase PostgreSQL REST API (read-only)
         env:
-          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://zezmikhyawqwsiygkspya.supabase.co' }}
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://zezmkhyawqwsiygkspya.supabase.co' }}
           SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable__ztHoND8x9ztOFECEihO1Q_LdL4pqW6' }}
         run: |
           echo "Pinging Supabase at $(date -u)..."
