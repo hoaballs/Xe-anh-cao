@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Shield, Star } from 'lucide-react';
+import { Check, Star } from 'lucide-react';
 import {
   MAX_FEATURED_PROJECTS,
   PageView,
@@ -448,17 +448,6 @@ export const App: React.FC = () => {
               Dịch vụ &amp; liên hệ
             </button>
           </nav>
-
-          <div className="cms-actions">
-            <button
-              type="button"
-              className="btn btn-sm"
-              title="Trang quản trị"
-              onClick={() => navigateTo('admin')}
-            >
-              <Shield size={13} /> <span className="admin-btn-label">Trang quản trị</span>
-            </button>
-          </div>
         </div>
       </header>
 
