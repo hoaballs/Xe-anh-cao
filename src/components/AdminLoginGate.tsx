@@ -72,7 +72,14 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({
 
     setSubmitting(false);
     if (error) {
-      setErrorMsg('Email hoặc mật khẩu không đúng. Vui lòng kiểm tra lại.');
+      const msg = error.message || '';
+      if (msg.toLowerCase().includes('email not confirmed')) {
+        setErrorMsg(
+          'Tài khoản chưa được xác nhận Email. Vào Supabase → Authentication → Users, xóa user cũ và tạo lại có bật "Auto Confirm User".'
+        );
+      } else {
+        setErrorMsg(`Không thể đăng nhập: ${msg || 'Email hoặc mật khẩu không đúng.'}`);
+      }
     }
   };
 
