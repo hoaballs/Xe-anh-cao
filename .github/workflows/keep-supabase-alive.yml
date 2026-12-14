@@ -2,8 +2,8 @@ name: Keep Supabase Alive
 
 on:
   schedule:
-    # Chạy tự động mỗi 3 ngày lúc 02:00 UTC (~09:00 giờ Việt Nam)
-    - cron: '0 2 */3 * *'
+    # Chạy tự động mỗi ngày lúc 02:00 UTC (~09:00 giờ Việt Nam)
+    - cron: '0 2 * * *'
   workflow_dispatch:
 
 jobs:
@@ -17,7 +17,6 @@ jobs:
         run: |
           echo "Pinging Supabase at $(date -u)..."
           curl -fsS "${SUPABASE_URL}/rest/v1/portfolio_state?select=id&limit=1" \
-            -H "apikey: ${SUPABASE_ANON_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}"
+            -H "apikey: ${SUPABASE_ANON_KEY}"
           echo ""
-          echo "Supabase ping succeeded!"
+          echo "Supabase PostgreSQL ping succeeded!"

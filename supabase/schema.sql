@@ -14,6 +14,11 @@ create table if not exists public.portfolio_state (
 -- Bật Row Level Security (RLS)
 alter table public.portfolio_state enable row level security;
 
+-- Cấp quyền đọc cho khách công khai (anon) và đọc/ghi cho Admin đã đăng nhập (authenticated)
+grant usage on schema public to anon, authenticated;
+grant select on table public.portfolio_state to anon;
+grant select, insert, update on table public.portfolio_state to authenticated;
+
 -- Khách công khai được phép ĐỌC
 drop policy if exists "Public can read portfolio" on public.portfolio_state;
 create policy "Public can read portfolio"
