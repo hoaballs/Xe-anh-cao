@@ -64,8 +64,8 @@ export const SiteSettingsModal: React.FC<SiteSettingsModalProps> = ({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop">
+      <div className="modal-panel" role="dialog" aria-modal="true">
         <div className="modal-header">
           <h2 className="modal-title">Cài đặt chung website</h2>
           <button type="button" className="btn btn-icon" onClick={onClose} aria-label="Đóng">

@@ -109,8 +109,8 @@ export const ProjectEditorModal: React.FC<ProjectEditorModalProps> = ({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop">
+      <div className="modal-panel" role="dialog" aria-modal="true">
         <div className="modal-header">
           <h2 className="modal-title">
             {isNew ? 'Thêm dự án mới' : `Cài đặt dự án — ${project.title}`}

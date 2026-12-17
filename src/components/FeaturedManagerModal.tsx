@@ -22,8 +22,8 @@ export const FeaturedManagerModal: React.FC<FeaturedManagerModalProps> = ({
   const atLimit = featured.length >= MAX_FEATURED_PROJECTS;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-panel" style={{ maxWidth: '640px' }} onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop">
+      <div className="modal-panel" style={{ maxWidth: '640px' }} role="dialog" aria-modal="true">
         <div className="modal-header">
           <div>
             <h2 className="modal-title">
