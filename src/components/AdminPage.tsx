@@ -40,6 +40,7 @@ interface AdminPageProps {
   onEditProject: (project: Project) => void;
   onCreateProject: () => void;
   onDeleteProject: (projectId: string) => void;
+  onReorderProjects: (nextProjects: Project[]) => void;
   onToggleFeatured: (projectId: string) => void;
   onMoveFeatured: (projectId: string, direction: 'up' | 'down') => void;
   onUpdateTeam: (nextTeam: TeamMember[]) => void;
@@ -59,6 +60,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   onEditProject,
   onCreateProject,
   onDeleteProject,
+  onReorderProjects,
   onToggleFeatured,
   onMoveFeatured,
   onUpdateTeam,
@@ -68,6 +70,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   onNotify,
 }) => {
   const [tab, setTab] = useState<AdminTab>('projects');
+  const [draggedProjectId, setDraggedProjectId] = useState<string | null>(null);
+  const [dragOverProjectId, setDragOverProjectId] = useState<string | null>(null);
+  const draggedProjectIdRef = useRef<string | null>(null);
   const [draggedTeamId, setDraggedTeamId] = useState<string | null>(null);
   const [dragOverTeamId, setDragOverTeamId] = useState<string | null>(null);
   const draggedTeamIdRef = useRef<string | null>(null);
@@ -75,6 +80,65 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
   const nonFeaturedProjects = data.projects.filter((p) => !p.isFeatured);
   const atFeaturedLimit = featuredProjects.length >= MAX_FEATURED_PROJECTS;
+
+  // Project Drag & Drop handlers
+  const moveProjectByIndex = (fromIndex: number, toIndex: number) => {
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= data.projects.length ||
+      toIndex >= data.projects.length
+    ) {
+      return;
+    }
+    const next = [...data.projects];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    onReorderProjects(next);
+  };
+
+  const handleProjectDragStart = (e: React.DragEvent, id: string) => {
+    draggedProjectIdRef.current = id;
+    setDraggedProjectId(id);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', id);
+  };
+
+  const handleProjectDragOver = (e: React.DragEvent, targetId: string) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const sourceId = draggedProjectIdRef.current || draggedProjectId;
+    if (sourceId && sourceId !== targetId && dragOverProjectId !== targetId) {
+      setDragOverProjectId(targetId);
+    }
+  };
+
+  const handleProjectDrop = (e: React.DragEvent, targetId: string) => {
+    e.preventDefault();
+    const sourceId =
+      draggedProjectIdRef.current || draggedProjectId || e.dataTransfer.getData('text/plain');
+    draggedProjectIdRef.current = null;
+    setDraggedProjectId(null);
+    setDragOverProjectId(null);
+    if (!sourceId || sourceId === targetId) return;
+
+    const fromIndex = data.projects.findIndex((p) => p.id === sourceId);
+    const toIndex = data.projects.findIndex((p) => p.id === targetId);
+    if (fromIndex === -1 || toIndex === -1) return;
+
+    const movedTitle = data.projects[fromIndex].title;
+    moveProjectByIndex(fromIndex, toIndex);
+    onNotify(
+      `Đã chuyển dự án "${movedTitle}" sang vị trí ${String(toIndex + 1).padStart(2, '0')}`
+    );
+  };
+
+  const handleProjectDragEnd = () => {
+    draggedProjectIdRef.current = null;
+    setDraggedProjectId(null);
+    setDragOverProjectId(null);
+  };
 
   // Team Drag & Drop handlers
   const moveTeamByIndex = (fromIndex: number, toIndex: number) => {
@@ -300,16 +364,41 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 </button>
               </div>
 
+              <div className="team-reorder-banner" style={{ marginBottom: '16px' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <GripVertical size={16} color="var(--accent)" />
+                  <strong>Kéo thả sắp xếp dự án:</strong> Giữ và kéo bất kỳ dòng dự án nào lên hoặc
+                  xuống vị trí mong muốn để thay đổi thứ tự hiển thị trên website.
+                </span>
+              </div>
+
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {data.projects.map((proj) => {
+                {data.projects.map((proj, index) => {
+                  const seq = String(index + 1).padStart(2, '0');
+                  const isDragging = draggedProjectId === proj.id;
+                  const isDragOver = dragOverProjectId === proj.id && draggedProjectId !== proj.id;
                   const canStar = proj.isFeatured || !atFeaturedLimit;
                   const staffNames = data.team
                     .filter((m) => proj.teamMemberIds.includes(m.id))
                     .map((m) => m.name);
 
                   return (
-                    <div key={proj.id} className="admin-project-row">
+                    <div
+                      key={proj.id}
+                      draggable
+                      onDragStart={(e) => handleProjectDragStart(e, proj.id)}
+                      onDragOver={(e) => handleProjectDragOver(e, proj.id)}
+                      onDrop={(e) => handleProjectDrop(e, proj.id)}
+                      onDragEnd={handleProjectDragEnd}
+                      className={`admin-project-row draggable ${isDragging ? 'dragging' : ''} ${
+                        isDragOver ? 'drag-over' : ''
+                      }`}
+                    >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 }}>
+                        <div className="admin-project-drag-col" title="Giữ và kéo để đổi vị trí">
+                          <GripVertical size={16} color="var(--accent)" />
+                          <span className="admin-project-seq">{seq}</span>
+                        </div>
                         <div className="admin-project-thumb">
                           {proj.coverImage ? (
                             <img src={proj.coverImage} alt={proj.title} />
@@ -339,6 +428,24 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0, flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="btn btn-icon btn-sm"
+                          disabled={index === 0}
+                          title="Đưa lên trên"
+                          onClick={() => moveProjectByIndex(index, index - 1)}
+                        >
+                          <ArrowUp size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-icon btn-sm"
+                          disabled={index === data.projects.length - 1}
+                          title="Đưa xuống dưới"
+                          onClick={() => moveProjectByIndex(index, index + 1)}
+                        >
+                          <ArrowDown size={13} />
+                        </button>
                         <button
                           type="button"
                           className={`btn btn-sm ${proj.isFeatured ? 'btn-accent' : ''}`}

@@ -364,6 +364,9 @@ export const App: React.FC = () => {
               onEditProject={(proj) => setEditingProject({ project: proj, isNew: false })}
               onCreateProject={openNewProjectModal}
               onDeleteProject={deleteProject}
+              onReorderProjects={(nextProjects) =>
+                setData((prev) => ({ ...prev, projects: nextProjects }))
+              }
               onToggleFeatured={toggleFeaturedProject}
               onMoveFeatured={moveFeaturedProject}
               onUpdateTeam={updateTeam}

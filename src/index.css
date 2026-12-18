@@ -1391,14 +1391,54 @@ a {
   justify-content: space-between;
   gap: 16px;
   padding: 14px;
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: 6px;
   background: #fff;
-  transition: border-color 0.15s ease;
+  transition: transform 0.16s ease, opacity 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
 
 .admin-project-row:hover {
   border-color: #c7c7c2;
+}
+
+.admin-project-row.draggable {
+  cursor: grab;
+}
+
+.admin-project-row.draggable:active {
+  cursor: grabbing;
+}
+
+.admin-project-row.dragging {
+  opacity: 0.42;
+  transform: scale(0.99);
+}
+
+.admin-project-row.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 8px 22px rgba(31, 107, 122, 0.12);
+}
+
+.admin-project-drag-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 6px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.admin-project-seq {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .admin-project-thumb {
